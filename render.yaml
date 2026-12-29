@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: vbzzz-angkor
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        value: VBZzzHostbot
+      - key: ADMIN_TELEGRAM_ID
+        value: "7071233939"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: KHQR_BASE_URL
+        value: https://khqrpay.site
+      - key: KHQR_API_KEY
+        sync: false
+      - key: KHQR_WEBHOOK_SECRET
+        sync: false
