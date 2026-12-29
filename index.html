@@ -683,7 +683,7 @@
           <button id="authTabRegister" type="button" class="py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all">Create Account</button>
         </div>
 
-        <form id="authForm" class="space-y-2.5">
+                <form id="authForm" class="space-y-2.5">
           <div id="authNameWrap" class="hidden">
             <label for="authNameInput" class="block text-[11.5px] font-semibold text-slate-300 mb-1">Full Name (ឈ្មោះ)</label>
             <input id="authNameInput" type="text" maxlength="24" placeholder="e.g. Sok Dara"
@@ -887,7 +887,7 @@
         }
         return {
           dockerImage: 'ghcr.io/parkervcp/yolks:python_3.12',
-          imageOptions: ['ghcr.io/parkervcp/yolks:python_3.10', 'ghcr.io/parkervcp/yolks:python_3.11', 'ghcr.io/parkervcp/yolks:python_3.12', 'ghcr.io/parkervcp/yolks:python_3.13'],
+          imageOptions: ['ghcr.io/parkervcp/yolks:python_3.14', 'ghcr.io/parkervcp/yolks:python_3.13', 'ghcr.io/parkervcp/yolks:python_3.12', 'ghcr.io/parkervcp/yolks:python_3.11', 'ghcr.io/parkervcp/yolks:python_3.10'],
           command: 'if [[ -d .git ]] && [[ "{{AUTO_UPDATE}}" == "1" ]]; then git pull; fi; if [[ ! -z "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}}; fi; if [[ -f /home/container/{{REQUIREMENTS_FILE}} ]]; then pip install -U --prefix .local -r {{REQUIREMENTS_FILE}}; fi; /usr/local/bin/python /home/container/{{PY_FILE}}',
           mainFile: 'bot.py',
           extraFileLabel: 'ADDITIONAL PYTHON PACKAGES',
@@ -2035,9 +2035,17 @@
               <span class="text-[13.5px] text-slate-100 truncate">${escapeHtml(f.name)}</span>
               ${f.type === 'file' && typeof f.size === 'number' ? `<span class="text-[11px] text-slate-400 shrink-0 ml-auto pr-2">${f.size < 1024 ? f.size + ' B' : (f.size / 1024).toFixed(1) + ' KB'}</span>` : ''}
             </div>
-            <div class="flex items-center gap-1 shrink-0">
-              ${f.type === 'file' ? `<button type="button" data-edit-file="${escapeHtml(f.name)}" title="Edit ${escapeHtml(f.name)}" class="text-sky-300 hover:text-sky-200 px-2 py-0.5 text-[11px] font-semibold">Edit</button>` : ''}
-              <button type="button" data-del-file="${idx}" data-del-name="${escapeHtml(f.name)}" title="Delete ${escapeHtml(f.name)}" class="text-slate-300 hover:text-rose-300 px-2 py-0.5 text-sm font-bold leading-none">&times;</button>
+            <div class="relative shrink-0">
+              <button type="button" data-file-menu-btn="${idx}" title="Actions" class="text-slate-200 hover:text-white hover:bg-slate-700/80 rounded-md px-2.5 py-1 text-base font-bold tracking-widest leading-none">•••</button>
+              <div data-file-menu="${idx}" class="hidden absolute right-0 top-full mt-1 w-44 rounded-lg bg-[#111827] border border-slate-600/80 shadow-2xl py-1 z-40">
+                <button type="button" data-file-action="rename" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-slate-100 hover:bg-slate-700/70 flex items-center gap-2.5"><span>✏️</span><span>ប្តូរឈ្មោះ</span></button>
+                <button type="button" data-file-action="move" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-slate-100 hover:bg-slate-700/70 flex items-center gap-2.5"><span>📁</span><span>ផ្លាស់ទី</span></button>
+                <button type="button" data-file-action="chmod" data-file-name="${escapeHtml(f.name)}" data-file-mode="${escapeHtml(f.mode || '644')}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-slate-100 hover:bg-slate-700/70 flex items-center gap-2.5"><span>🔐</span><span>ការអនុញ្ញាត</span></button>
+                <button type="button" data-file-action="copy" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-slate-100 hover:bg-slate-700/70 flex items-center gap-2.5"><span>📋</span><span>ចម្លង</span></button>
+                <button type="button" data-file-action="archive" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-slate-100 hover:bg-slate-700/70 flex items-center gap-2.5"><span>🗜️</span><span>បណ្ណសារ</span></button>
+                ${f.type === 'file' ? `<button type="button" data-file-action="download" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-sky-300 hover:bg-slate-700/70 flex items-center gap-2.5"><span>⬇️</span><span>ទាញយក</span></button>` : ''}
+                <button type="button" data-file-action="delete" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-rose-400 hover:bg-rose-950/60 flex items-center gap-2.5"><span>🗑️</span><span>លុប</span></button>
+              </div>
             </div>
           </div>
         `).join('');
@@ -2060,7 +2068,7 @@
               <input type="checkbox" class="w-4 h-4 rounded border-slate-500 bg-slate-800/70 accent-blue-500" aria-label="Select all files" />
               <span>/ <span class="text-slate-400">home</span> / <span class="text-white font-medium">container</span> /</span>
             </div>
-            <div class="rounded overflow-hidden shadow">
+            <div class="rounded overflow-visible shadow">
               ${srv.files.length === 0
                 ? `<div class="ptero-stat-card py-10 px-4 text-center">
                      <div class="text-sm font-semibold text-slate-100">មិនទាន់មានហ្វាលនៅឡើយទេ</div>
@@ -2197,11 +2205,50 @@
         `;
       }
 
+      function formatRuntimeLabel(img) {
+        const mPy = String(img).match(/python_([0-9.]+)/i);
+        if (mPy) return `Python ${mPy[1]} (${img})`;
+        const mNode = String(img).match(/nodejs_([0-9.]+)/i);
+        if (mNode) return `Node.js ${mNode[1]} (${img})`;
+        const mBun = String(img).match(/bun_([a-z0-9.]+)/i);
+        if (mBun) return `Bun ${mBun[1]} (${img})`;
+        const mJava = String(img).match(/java_([0-9.]+)/i);
+        if (mJava) return `Java ${mJava[1]} (${img})`;
+        return img;
+      }
+
+      function computeStartupCommand(srv, mainFile, reqFile, extraPkg) {
+        const mf = (mainFile || srv.startup.mainFile || 'main.py').trim();
+        const rf = (reqFile !== undefined ? reqFile : srv.startup.reqFile || '').trim();
+        const ex = (extraPkg !== undefined ? extraPkg : srv.startup.extraFile || '').trim();
+        if (srv.lang === 'Python') {
+          const reqPart = rf ? `pip install -r ${rf}; ` : '';
+          const exPart = ex ? `pip install ${ex}; ` : '';
+          return `${reqPart}${exPart}python3 -u ${mf}`;
+        }
+        if (srv.lang === 'Node.js') {
+          const pkgPart = rf ? `npm install; ` : '';
+          const exPart = ex ? `npm install ${ex}; ` : '';
+          return `${pkgPart}${exPart}node ${mf}`;
+        }
+        if (srv.lang === 'Bun') {
+          return `${rf ? 'bun install; ' : ''}bun run ${mf}`;
+        }
+        if (srv.lang === 'Java') {
+          return `java -Xms128M ${ex || '-Dfile.encoding=UTF-8'} -jar ${mf}`;
+        }
+        return srv.startup.command;
+      }
+
       function renderPanelStartup(srv) {
         const st = srv.startup;
-        const imgOptions = st.imageOptions.map((img) =>
-          `<option value="${escapeHtml(img)}" ${st.dockerImage === img ? 'selected' : ''}>${escapeHtml(img)}</option>`
+        const imgList = srv.lang === 'Python'
+          ? ['ghcr.io/parkervcp/yolks:python_3.14', 'ghcr.io/parkervcp/yolks:python_3.13', 'ghcr.io/parkervcp/yolks:python_3.12', 'ghcr.io/parkervcp/yolks:python_3.11', 'ghcr.io/parkervcp/yolks:python_3.10']
+          : st.imageOptions;
+        const imgOptions = imgList.map((img) =>
+          `<option value="${escapeHtml(img)}" ${st.dockerImage === img ? 'selected' : ''}>${escapeHtml(formatRuntimeLabel(img))}</option>`
         ).join('');
+        const liveCmd = computeStartupCommand(srv, st.mainFile, st.reqFile, st.extraFile);
 
         return `
           <div class="space-y-4 fade-in">
@@ -2209,8 +2256,8 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               <div class="ptero-stat-card p-4 space-y-2.5">
                 <div class="text-[11px] uppercase tracking-[0.12em] font-bold text-slate-200">STARTUP COMMAND</div>
-                <div class="rounded-md bg-[#1f2933] border border-slate-600/70 p-3 font-mono-code text-[11.5px] text-emerald-300 leading-relaxed break-all">
-                  ${escapeHtml(st.command)}
+                <div id="startupCmdPreview" class="rounded-md bg-[#1f2933] border border-slate-600/70 p-3 font-mono-code text-[11.5px] text-emerald-300 leading-relaxed break-all">
+                  ${escapeHtml(liveCmd)}
                 </div>
               </div>
 
@@ -2466,26 +2513,133 @@
           });
         });
 
-        main.querySelectorAll('[data-del-file]').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            const fileName = btn.getAttribute('data-del-name');
+        const closeAllFileMenus = () => {
+          main.querySelectorAll('[data-file-menu]').forEach((m) => m.classList.add('hidden'));
+        };
+
+        main.querySelectorAll('[data-file-menu-btn]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = btn.getAttribute('data-file-menu-btn');
+            const menu = main.querySelector(`[data-file-menu="${idx}"]`);
+            if (!menu) return;
+            const isHidden = menu.classList.contains('hidden');
+            closeAllFileMenus();
+            if (isHidden) menu.classList.remove('hidden');
+          });
+        });
+
+        document.addEventListener('click', closeAllFileMenus, { once: false });
+
+        main.querySelectorAll('[data-file-action]').forEach((btn) => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            closeAllFileMenus();
+            const action = btn.getAttribute('data-file-action');
+            const fileName = btn.getAttribute('data-file-name');
             if (!fileName) return;
-            try {
+
+            if (action === 'rename') {
+              openPanelModal('ប្តូរឈ្មោះឯកសារ', `
+                <label class="block text-xs text-slate-300 mb-1">ឈ្មោះថ្មី</label>
+                <input id="pmInputName" type="text" value="${escapeHtml(fileName)}" class="w-full rounded-md bg-slate-800 border border-slate-600 px-3 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
+              `, 'រក្សាទុក', async () => {
+                const newName = document.getElementById('pmInputName').value.trim();
+                if (!newName || newName === fileName) return closePanelModal();
+                const res = await fetch(`/api/servers/${encodeURIComponent(srv.id)}/rename`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify({ path: fileName, new_name: newName }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) return showToast(data.detail || 'ប្តូរឈ្មោះបរាជ័យ');
+                srv.files = data.files || srv.files;
+                saveState();
+                closePanelModal();
+                renderPanel();
+                showToast(`បានប្តូរឈ្មោះទៅ "${newName}"`);
+              });
+            } else if (action === 'move') {
+              openPanelModal('ផ្លាស់ទីឯកសារ', `
+                <label class="block text-xs text-slate-300 mb-1">ថតគោលដៅ (ទុកទទេដើម្បីដាក់នៅដើម /)</label>
+                <input id="pmInputName" type="text" placeholder="ឧ. bots ឬ src" class="w-full rounded-md bg-slate-800 border border-slate-600 px-3 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
+              `, 'ផ្លាស់ទី', async () => {
+                const destDir = document.getElementById('pmInputName').value.trim();
+                const res = await fetch(`/api/servers/${encodeURIComponent(srv.id)}/move`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify({ path: fileName, dest_dir: destDir }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) return showToast(data.detail || 'ផ្លាស់ទីបរាជ័យ');
+                srv.files = data.files || srv.files;
+                saveState();
+                closePanelModal();
+                renderPanel();
+                showToast(`បានផ្លាស់ទី "${fileName}"`);
+              });
+            } else if (action === 'chmod') {
+              const curMode = btn.getAttribute('data-file-mode') || '644';
+              openPanelModal('ការអនុញ្ញាត (Permissions)', `
+                <label class="block text-xs text-slate-300 mb-1">File Mode (ឧ. 644, 755, 777)</label>
+                <input id="pmInputName" type="text" value="${escapeHtml(curMode)}" class="w-full rounded-md bg-slate-800 border border-slate-600 px-3 py-2 text-sm text-white font-mono-code focus:outline-none focus:border-sky-400" />
+              `, 'រក្សាទុក', async () => {
+                const mode = document.getElementById('pmInputName').value.trim();
+                const res = await fetch(`/api/servers/${encodeURIComponent(srv.id)}/chmod`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify({ path: fileName, mode }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) return showToast(data.detail || 'កែ Permissions បរាជ័យ');
+                srv.files = data.files || srv.files;
+                saveState();
+                closePanelModal();
+                renderPanel();
+                showToast(`Permissions បានកែទៅ ${mode}`);
+              });
+            } else if (action === 'copy') {
+              const res = await fetch(`/api/servers/${encodeURIComponent(srv.id)}/copy`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ path: fileName }),
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) return showToast(data.detail || 'ចម្លងបរាជ័យ');
+              srv.files = data.files || srv.files;
+              saveState();
+              renderPanel();
+              showToast(`បានចម្លងទៅ "${data.name}"`);
+            } else if (action === 'archive') {
+              const res = await fetch(`/api/servers/${encodeURIComponent(srv.id)}/archive`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ path: fileName }),
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) return showToast(data.detail || 'បង្កើតបណ្ណសារបរាជ័យ');
+              srv.files = data.files || srv.files;
+              saveState();
+              renderPanel();
+              showToast(`បានបង្កើត "${data.name}"`);
+            } else if (action === 'download') {
+              window.open(`/api/servers/${encodeURIComponent(srv.id)}/download?path=${encodeURIComponent(fileName)}`, '_blank');
+            } else if (action === 'delete') {
               const res = await fetch(`/api/servers/${encodeURIComponent(srv.id)}/file?path=${encodeURIComponent(fileName)}`, {
                 method: 'DELETE',
                 credentials: 'include',
               });
               const data = await res.json().catch(() => ({}));
-              if (!res.ok) {
-                showToast(data.detail || 'មិនអាចលុបបានទេ');
-                return;
-              }
+              if (!res.ok) return showToast(data.detail || 'មិនអាចលុបបានទេ');
               srv.files = data.files || srv.files;
               saveState();
               renderPanel();
-              showToast(`Deleted "${fileName}"`);
-            } catch (err) {
-              showToast('មានបញ្ហាភ្ជាប់ទៅ Server API');
+              showToast(`បានលុប "${fileName}"`);
             }
           });
         });
@@ -2521,7 +2675,7 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ lang: srv.lang, main_file: srv.startup.mainFile, server_name: srv.name || srv.id }),
+                body: JSON.stringify({ lang: srv.lang, main_file: srv.startup.mainFile, server_name: srv.name || srv.id, req_file: srv.startup.reqFile || '', extra_pkg: srv.startup.extraFile || '' }),
               });
               const data = await res.json().catch(() => ({}));
               if (!res.ok) {
@@ -2554,7 +2708,7 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ lang: srv.lang, main_file: srv.startup.mainFile, server_name: srv.name || srv.id }),
+                body: JSON.stringify({ lang: srv.lang, main_file: srv.startup.mainFile, server_name: srv.name || srv.id, req_file: srv.startup.reqFile || '', extra_pkg: srv.startup.extraFile || '' }),
               });
               const data = await res.json().catch(() => ({}));
               if (!res.ok) {
@@ -2758,14 +2912,29 @@
             saveState();
             renderPanel();
           });
+          const updateStartupPreview = () => {
+            const mf = document.getElementById('varMainFile')?.value.trim() || srv.startup.mainFile;
+            const rf = document.getElementById('varReqFile')?.value.trim() || '';
+            const ex = document.getElementById('varExtraPkg')?.value.trim() || '';
+            const preview = document.getElementById('startupCmdPreview');
+            if (preview) preview.textContent = computeStartupCommand(srv, mf, rf, ex);
+          };
+          ['varMainFile', 'varReqFile', 'varExtraPkg', 'dockerImageSelect'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', updateStartupPreview);
+            if (el) el.addEventListener('change', updateStartupPreview);
+          });
+
           document.getElementById('saveStartupBtn').addEventListener('click', () => {
             srv.startup.dockerImage = document.getElementById('dockerImageSelect').value;
             srv.startup.mainFile = document.getElementById('varMainFile').value.trim() || srv.startup.mainFile;
             srv.startup.reqFile = document.getElementById('varReqFile').value.trim();
             srv.startup.extraFile = document.getElementById('varExtraPkg').value.trim();
+            srv.startup.command = computeStartupCommand(srv, srv.startup.mainFile, srv.startup.reqFile, srv.startup.extraFile);
             appendLog(srv, `[INFO] - Startup updated: image=${srv.startup.dockerImage}, file=${srv.startup.mainFile}`);
             saveState();
-            showToast('Startup configuration saved!');
+            renderPanel();
+            showToast(`បានរក្សាទុក! Command: ${srv.startup.mainFile}`);
           });
         }
       }
@@ -3173,28 +3342,53 @@
       document.getElementById('authTabLogin').addEventListener('click', () => setAuthTab('login'));
       document.getElementById('authTabRegister').addEventListener('click', () => setAuthTab('register'));
 
-      document.getElementById('authForm').addEventListener('submit', (e) => {
+      document.getElementById('authForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = document.getElementById('authEmailInput').value.trim();
-        const pass = document.getElementById('authPassInput').value.trim();
+        const pass = document.getElementById('authPassInput').value;
         const nameVal = document.getElementById('authNameInput').value.trim();
         if (!email || !pass) {
-          showToast('Please fill in email and password');
+          showToast('សូមបញ្ចូល Email និង Password!');
           return;
         }
-        const displayName = authMode === 'register' && nameVal ? nameVal : email.split('@')[0];
-        state.user = { name: displayName, email, provider: 'email' };
-        saveState();
-        updateNavStyles();
-        closeProfile();
-        showToast(authMode === 'register' ? `Welcome, ${displayName}!` : `Signed in as ${displayName}`);
+        const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+        const btn = document.getElementById('authSubmitBtn');
+        if (btn) btn.disabled = true;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ email, password: pass, name: nameVal }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            showToast(data.detail || data.msg || 'មិនអាចចូលគណនីបានទេ');
+            return;
+          }
+          state.user = data.user;
+          saveState();
+          updateNavStyles();
+          closeProfile();
+          
+      checkPublicMaintenance();
+          showToast(authMode === 'register' ? `សូមស្វាគមន៍ ${data.user.name}!` : `ចូលគណនីជោគជ័យ: ${data.user.name}`);
+        } catch (err) {
+          showToast('មានបញ្ហាភ្ជាប់ទៅ Server API');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       });
 
-      document.getElementById('logoutBtn').addEventListener('click', () => {
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        try {
+          await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+        } catch (e) {}
         state.user = null;
         saveState();
         updateNavStyles();
         closeProfile();
+        checkPublicMaintenance();
         showToast('Logged out');
       });
 
@@ -3305,9 +3499,73 @@
         saveState();
       }
       restoreServerSession();
+
+      // --- Global Maintenance Mode Lockout ---
+      function applyMaintenanceLock(isMaint, msg) {
+        const ov = document.getElementById('maintenanceOverlay');
+        const msgEl = document.getElementById('maintenanceOverlayMsg');
+        if (!ov) return;
+        const userId = String(state.user?.telegramId || '');
+        const isAdmin = userId === '7071233939';
+        if (msgEl && msg) msgEl.textContent = msg;
+        if (isMaint && !isAdmin) {
+          ov.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        } else {
+          ov.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+      }
+
+      async function checkPublicMaintenance() {
+        try {
+          const res = await fetch('/api/public/status', { credentials: 'include' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.ok) {
+            state.settings = state.settings || {};
+            state.settings.maintenance = Boolean(data.maintenance);
+            if (data.maintenanceMsg) state.settings.maintenanceMsg = data.maintenanceMsg;
+            applyMaintenanceLock(Boolean(data.maintenance), data.maintenanceMsg);
+          }
+        } catch (e) {
+          applyMaintenanceLock(Boolean(state.settings?.maintenance), state.settings?.maintenanceMsg);
+        }
+      }
+
+      const maintAdminBtn = document.getElementById('maintAdminLoginBtn');
+      if (maintAdminBtn) {
+        maintAdminBtn.addEventListener('click', () => {
+          const ov = document.getElementById('maintenanceOverlay');
+          if (ov) ov.classList.add('hidden');
+          document.body.style.overflow = '';
+          const loginBtn = document.getElementById('openAuthBtn') || document.getElementById('profileBtn');
+          if (loginBtn) loginBtn.click();
+        });
+      }
+
+      checkPublicMaintenance();
+      setInterval(checkPublicMaintenance, 15000);
+
       updateNavStyles();
       renderStore();
     })();
   </script>
+
+  <!-- Full-Screen Maintenance Lockout Overlay -->
+  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[9999] bg-[#020617]/98 backdrop-blur-md flex items-center justify-center p-5">
+    <div class="max-w-md w-full rounded-2xl border border-rose-500/40 bg-[#0b1120] p-7 text-center shadow-[0_0_50px_rgba(244,63,94,0.18)] space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-full bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-3xl">🚨</div>
+      <h2 class="text-xl font-extrabold text-white tracking-tight">វេបសាយកំពុងបិទជួសជុល</h2>
+      <p id="maintenanceOverlayMsg" class="text-[14px] leading-relaxed text-slate-200 font-medium">
+        🚨 វេបសាយបានបិទជាបណ្ដោះអាសន្នហើយ មូលហេតុអ្នកគ្រប់គ្រងវេបសាយទាំងមូលកំពុងអាប់ដេតគ្រឿងបន្ថែម សូមរង់ចាំគាត់បើកវិញ
+      </p>
+      <div class="pt-2">
+        <button id="maintAdminLoginBtn" type="button" class="text-[11.5px] text-slate-400 hover:text-sky-300 underline underline-offset-4">
+          Admin Login
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
