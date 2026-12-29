@@ -26,8 +26,8 @@ from fastapi.staticfiles import StaticFiles
 
 load_dotenv()
 
-BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static" if (BASE_DIR / "static" / "index.html").exists() else BASE_DIR
+BASE_DIR = Path(__file__).resolve().parenty
+STATIC_DIR = BASE_DIR 
 DATA_FILE = BASE_DIR / "runtime_state.json"
 WORKSPACES_DIR = BASE_DIR / "workspaces"
 WORKSPACES_DIR.mkdir(parents=True, exist_ok=True)
