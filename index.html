@@ -2042,7 +2042,7 @@
                 <button type="button" data-file-action="move" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-slate-100 hover:bg-slate-700/70 flex items-center gap-2.5"><span>📁</span><span>ផ្លាស់ទី</span></button>
                 <button type="button" data-file-action="chmod" data-file-name="${escapeHtml(f.name)}" data-file-mode="${escapeHtml(f.mode || '644')}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-slate-100 hover:bg-slate-700/70 flex items-center gap-2.5"><span>🔐</span><span>ការអនុញ្ញាត</span></button>
                 <button type="button" data-file-action="copy" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-slate-100 hover:bg-slate-700/70 flex items-center gap-2.5"><span>📋</span><span>ចម្លង</span></button>
-                <button type="button" data-file-action="archive" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-slate-100 hover:bg-slate-700/70 flex items-center gap-2.5"><span>🗜️</span><span>បណ្ណសារ</span></button>
+                <button type="button" data-file-action="archive" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-slate-100 hover:bg-slate-700/70 flex items-center gap-2.5"><span>${f.name.toLowerCase().endsWith('.zip') ? '📂' : '🗜️'}</span><span>${f.name.toLowerCase().endsWith('.zip') ? 'ពន្លាបណ្ណសារ (Unzip)' : 'បណ្ណសារ'}</span></button>
                 ${f.type === 'file' ? `<button type="button" data-file-action="download" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-sky-300 hover:bg-slate-700/70 flex items-center gap-2.5"><span>⬇️</span><span>ទាញយក</span></button>` : ''}
                 <button type="button" data-file-action="delete" data-file-name="${escapeHtml(f.name)}" class="w-full text-left px-3.5 py-2 text-[12.5px] text-rose-400 hover:bg-rose-950/60 flex items-center gap-2.5"><span>🗑️</span><span>លុប</span></button>
               </div>
@@ -2221,21 +2221,18 @@
         const mf = (mainFile || srv.startup.mainFile || 'main.py').trim();
         const rf = (reqFile !== undefined ? reqFile : srv.startup.reqFile || '').trim();
         const ex = (extraPkg !== undefined ? extraPkg : srv.startup.extraFile || '').trim();
+        const autoUp = srv.startup.autoUpdate ? '1' : '0';
         if (srv.lang === 'Python') {
-          const reqPart = rf ? `pip install -r ${rf}; ` : '';
-          const exPart = ex ? `pip install ${ex}; ` : '';
-          return `${reqPart}${exPart}python3 -u ${mf}`;
+          return `if [[ -d .git ]] && [[ "${autoUp}" == "1" ]]; then git pull; fi; if [[ ! -z "${ex}" ]]; then pip install -U --prefix .local ${ex}; fi; if [[ -f /home/container/${rf || 'requirements.txt'} ]]; then pip install -U --prefix .local -r ${rf || 'requirements.txt'}; fi; /usr/local/bin/python /home/container/${mf}`;
         }
         if (srv.lang === 'Node.js') {
-          const pkgPart = rf ? `npm install; ` : '';
-          const exPart = ex ? `npm install ${ex}; ` : '';
-          return `${pkgPart}${exPart}node ${mf}`;
+          return `if [[ -d .git ]] && [[ "${autoUp}" == "1" ]]; then git pull; fi; if [[ ! -z "${ex}" ]]; then npm install ${ex}; fi; if [[ -f /home/container/${rf || 'package.json'} ]]; then npm install; fi; /usr/local/bin/node /home/container/${mf}`;
         }
         if (srv.lang === 'Bun') {
-          return `${rf ? 'bun install; ' : ''}bun run ${mf}`;
+          return `if [[ -d .git ]] && [[ "${autoUp}" == "1" ]]; then git pull; fi; if [[ -f /home/container/${rf || 'package.json'} ]]; then bun install; fi; bun run /home/container/${mf}`;
         }
         if (srv.lang === 'Java') {
-          return `java -Xms128M ${ex || '-Dfile.encoding=UTF-8'} -jar ${mf}`;
+          return `java -Xms128M -XX:MaxRAMPercentage=95.0 ${ex || '-Dfile.encoding=UTF-8'} -jar /home/container/${mf}`;
         }
         return srv.startup.command;
       }
@@ -2440,11 +2437,7 @@
           fileInput.addEventListener('change', async () => {
             const file = fileInput.files?.[0];
             if (!file) return;
-            if (file.size > 2 * 1024 * 1024) {
-              showToast('ឯកសារធំពេក (អតិបរមា 2MB)');
-              fileInput.value = '';
-              return;
-            }
+            // Unlimited file upload size enabled
             const reader = new FileReader();
             reader.onload = async () => {
               const result = String(reader.result || '');
@@ -2626,7 +2619,11 @@
               srv.files = data.files || srv.files;
               saveState();
               renderPanel();
-              showToast(`បានបង្កើត "${data.name}"`);
+              if (data.action === 'unarchived') {
+                showToast(`បានពន្លា "${data.name}" ចេញ ${data.extracted || 0} ឯកសារ!`);
+              } else {
+                showToast(`បានបង្កើត "${data.name}"`);
+              }
             } else if (action === 'download') {
               window.open(`/api/servers/${encodeURIComponent(srv.id)}/download?path=${encodeURIComponent(fileName)}`, '_blank');
             } else if (action === 'delete') {
