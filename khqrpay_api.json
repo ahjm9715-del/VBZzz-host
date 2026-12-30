@@ -1,0 +1,52 @@
+{
+  "name": "KHQR PAY API (khqrpay.site)",
+  "base_url": "https://khqrpay.site",
+  "openapi_source": "https://khqrpay.site/openapi.json",
+  "docs_url": "https://khqrpay.site/docs",
+  "auth": {
+    "type": "Bearer",
+    "header": "Authorization: Bearer sk_..."
+  },
+  "endpoints": {
+    "create_aba_qr": {
+      "method": "POST",
+      "path": "/api/v1/aba/create",
+      "body": { "amount": 3.5 },
+      "returns": ["id", "qr_image", "checkout_url", "aba_deeplink", "expires_at", "status", "amount"],
+      "notes": "QR expires in 10 minutes."
+    },
+    "check_payment": {
+      "method": "GET",
+      "path": "/api/v1/payment?id={payment_id}",
+      "returns": {
+        "ok": true,
+        "payment": {
+          "id": "123456789012",
+          "status": "Pending | Paid | Expired | Failed",
+          "amount": 3.5
+        }
+      }
+    },
+    "list_payments": {
+      "method": "GET",
+      "path": "/api/v1/payments"
+    },
+    "health": {
+      "method": "GET",
+      "path": "/health"
+    }
+  },
+  "webhook": {
+    "event": "payment.update",
+    "signature_header": "X-Webhook-Signature",
+    "signature_format": "sha256=<HMAC-SHA256-of-raw-body-with-webhook-secret>",
+    "delivery_id_header": "X-Webhook-Delivery",
+    "payload_fields": ["event", "id", "type", "status", "amount", "md5", "time"]
+  },
+  "error_format": {
+    "ok": false,
+    "code": 1,
+    "error": "invalid_amount | rate_limited | monthly_request_limit_reached",
+    "msg": "Human readable message"
+  }
+}
